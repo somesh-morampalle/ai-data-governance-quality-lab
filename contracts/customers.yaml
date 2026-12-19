@@ -1,0 +1,58 @@
+dataset: customers
+version: 1.2.0
+owner: data-platform@example.com
+classification: confidential          # public | internal | confidential | restricted
+pii_columns: [email]                  # drives masking and access policy
+description: Customer snapshot used for churn model training and scoring.
+
+dataset_rules:
+  min_rows: 500
+  freshness:
+    column: last_updated
+    max_age_hours: 24000              # generous for the demo data; tighten in real use
+    severity: warn
+
+columns:
+  customer_id:
+    type: int
+    nullable: false
+    unique: true
+  email:
+    type: string
+    nullable: false
+    regex: '^[^@\s]+@[^@\s]+\.[a-z]{2,}$'
+    pii: true
+  age:
+    type: number
+    nullable: false
+    max_null_fraction: 0.02
+    min: 18
+    max: 100
+  country:
+    type: string
+    nullable: false
+    allowed: [US, GB, DE, IN, BR]
+  plan:
+    type: string
+    nullable: false
+    allowed: [free, basic, premium]
+  monthly_spend:
+    type: number
+    nullable: false
+    min: 0
+    max: 5000
+  tenure_months:
+    type: number
+    nullable: false
+    min: 0
+    max: 240
+  signup_date:
+    type: datetime
+    nullable: false
+  last_updated:
+    type: datetime
+    nullable: false
+  churned:
+    type: int
+    nullable: false
+    allowed: [0, 1]
