@@ -47,7 +47,23 @@ pip install -r requirements.txt && make test && make demo
 
 ## What the demo shows
 
-<!-- DEMO-OUTPUT -->
+Real output from the CI run (`make demo`):
+
+```text
+$ make gate-ok      # healthy batch
+dataset=customers passed=True scores={'completeness': 1.0, 'uniqueness': 1.0, 'validity': 1.0, 'overall': 1.0}
+
+$ make gate-bad     # broken batch, exit code 1
+dataset=customers passed=False scores={'completeness': 0.9973, 'uniqueness': 0.9995, 'validity': 0.9939, 'overall': 0.9969}
+  BLOCKED: customer_id: unique (1/2000)
+  BLOCKED: email: regex (15/2000)
+  BLOCKED: age: not_null (53/2000)
+  BLOCKED: country: allowed_values (53/2000)
+  BLOCKED: monthly_spend: min>=0 (54/2000)
+  BLOCKED: drift: ['age', 'country', 'plan', 'monthly_spend'] (share 0.667)
+```
+
+Notice that the broken batch still scores 99.7% overall. Averages hide problems: one duplicate key or 54 negative payments is enough to corrupt a model, which is why the gate blocks on individual rule failures instead of on a score threshold.
 
 The broken batch is built in `data/generate.py` with known defects (a duplicate key, invalid emails, missing ages, an unknown country code, negative spend) and a shifted customer mix, so you can see exactly what each check catches. Identifier and PII columns are left out of drift checks automatically, because the contract marks them.
 
